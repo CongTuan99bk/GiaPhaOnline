@@ -1,8 +1,10 @@
 from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, Float, ForeignKey, Enum, func
 from sqlalchemy.orm import relationship
+from sqlalchemy.ext.declarative import declarative_base
 from backend.database import Base
 import enum
 from datetime import datetime
+from typing import Optional, List
 
 class GenderEnum(str, enum.Enum):
     male = "male"
@@ -58,10 +60,10 @@ class Member(Base):
     is_approved = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, onupdate=func.now())
-    
-    father = relationship("Member", foreign_keys=[father_id], remote_side="Member.id", backref="children_father")
-    mother = relationship("Member", foreign_keys=[mother_id], remote_side="Member.id", backref="children_mother")
-    spouse = relationship("Member", foreign_keys=[spouse_id], remote_side="Member.id")
+
+    father: Optional['Member'] = relationship("Member", foreign_keys=[father_id], remote_side=[id], backref="children_father")
+    mother: Optional['Member'] = relationship("Member", foreign_keys=[mother_id], remote_side=[id], backref="children_mother")
+    spouse: Optional['Member'] = relationship("Member", foreign_keys=[spouse_id], remote_side=[id])
 
 class News(Base):
     __tablename__ = "news"
@@ -77,7 +79,7 @@ class News(Base):
     author_id = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, onupdate=func.now())
-    author = relationship("User")
+    author: Optional['User'] = relationship("User")
 
 class Event(Base):
     __tablename__ = "events"
@@ -91,7 +93,7 @@ class Event(Base):
     member_id = Column(Integer, ForeignKey("members.id"), nullable=True)
     is_recurring = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
-    member = relationship("Member")
+    member: Optional['Member'] = relationship("Member")
 
 class Donation(Base):
     __tablename__ = "donations"
@@ -104,7 +106,7 @@ class Donation(Base):
     donation_date = Column(String(20), nullable=False)
     is_verified = Column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now())
-    member = relationship("Member")
+    member: Optional['Member'] = relationship("Member")
 
 class SiteSettings(Base):
     __tablename__ = "site_settings"
