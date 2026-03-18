@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gia Phả Họ Lê</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Login Modal — stopPropagation on box so clicking inside never closes it -->
+  <div id="loginModal" class="modal-overlay hidden" onclick="if(event.target===this)closeLogin()">
+    <div class="modal-box login-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeLogin()"><i class="fas fa-times"></i></button>
+      <div class="login-header">
+        <div class="login-emblem">⚜</div>
+        <h2>Đăng Nhập</h2>
+        <p class="js-site-name">Gia Phả Họ Lê</p>
+      </div>
+      <div class="login-form">
+        <div class="field-group">
+          <label>Tên đăng nhập</label>
+          <input type="text" id="loginUser" placeholder="Nhập tên đăng nhập" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="field-group">
+          <label>Mật khẩu</label>
+          <input type="password" id="loginPass" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div id="loginError" class="error-msg hidden"></div>
+        <button class="btn-primary btn-full" onclick="doLogin()">
+          <i class="fas fa-sign-in-alt"></i> Đăng Nhập
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="site-logo" onclick="navigate('home')">
+        <div class="logo-icon">⚜</div>
+        <div class="logo-text">
+          <span class="logo-main js-site-name" id="headerSiteName">Gia Phả Họ Lê</span>
+          <span class="logo-sub js-family-name" id="headerFamilyName">Họ Lê Công</span>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="#" class="nav-item active" data-page="home" onclick="navigate('home');return false;"><i class="fas fa-home"></i> Trang chủ</a>
+        <a href="#" class="nav-item" data-page="tree" onclick="navigate('tree');return false;"><i class="fas fa-sitemap"></i> Phả đồ</a>
+        <a href="#" class="nav-item" data-page="members" onclick="navigate('members');return false;"><i class="fas fa-users"></i> Thành viên</a>
+        <a href="#" class="nav-item" data-page="news" onclick="navigate('news');return false;"><i class="fas fa-newspaper"></i> Tin tức</a>
+        <a href="#" class="nav-item" data-page="events" onclick="navigate('events');return false;"><i class="fas fa-calendar"></i> Sự kiện</a>
+        <a href="#" class="nav-item" data-page="donations" onclick="navigate('donations');return false;"><i class="fas fa-hand-holding-heart"></i> Đóng góp</a>
+      </nav>
+      <div class="header-actions">
+        <div id="userMenu" class="user-menu hidden">
+          <div class="user-btn" onclick="toggleUserDropdown(event)">
+            <div class="user-avatar-sm"><i class="fas fa-user"></i></div>
+            <span id="userDisplayName">Người dùng</span>
+            <i class="fas fa-chevron-down" style="font-size:.7rem"></i>
+          </div>
+          <div class="user-dropdown hidden" id="userDropdown">
+            <div id="adminMenuItems" class="hidden">
+              <a href="#" onclick="navigate('admin');closeDropdown();return false;"><i class="fas fa-cog"></i> Quản trị</a>
+              <div class="dropdown-divider"></div>
+            </div>
+            <a href="#" onclick="showChangePassword();return false;"><i class="fas fa-key"></i> Đổi mật khẩu</a>
+            <a href="#" onclick="doLogout();return false;"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+          </div>
+        </div>
+        <button id="loginBtn" class="btn-login" onclick="showLogin();return false;">
+          <i class="fas fa-sign-in-alt"></i> Đăng nhập
+        </button>
+      </div>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></button>
+    </div>
+    <div class="mobile-nav hidden" id="mobileNav">
+      <a href="#" onclick="navigate('home');toggleMobileMenu();return false;"><i class="fas fa-home"></i> Trang chủ</a>
+      <a href="#" onclick="navigate('tree');toggleMobileMenu();return false;"><i class="fas fa-sitemap"></i> Phả đồ</a>
+      <a href="#" onclick="navigate('members');toggleMobileMenu();return false;"><i class="fas fa-users"></i> Thành viên</a>
+      <a href="#" onclick="navigate('news');toggleMobileMenu();return false;"><i class="fas fa-newspaper"></i> Tin tức</a>
+      <a href="#" onclick="navigate('events');toggleMobileMenu();return false;"><i class="fas fa-calendar"></i> Sự kiện</a>
+      <a href="#" onclick="navigate('donations');toggleMobileMenu();return false;"><i class="fas fa-hand-holding-heart"></i> Đóng góp</a>
+    </div>
+  </header>
+
+  <!-- Banner Slider (populated by JS if banners exist) -->
+  <div id="bannerSlider" class="banner-slider" style="display:none"></div>
+
+  <!-- Main Content -->
+  <main id="mainContent"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo">⚜ <span class="js-site-name" id="footerSiteName">Gia Phả Họ Lê</span></div>
+        <p id="footerDesc">Trang web lưu giữ và phát huy truyền thống gia tộc</p>
+      </div>
+      <div class="footer-links">
+        <h4>Điều hướng</h4>
+        <a href="#" onclick="navigate('tree');return false;">Phả đồ</a>
+        <a href="#" onclick="navigate('members');return false;">Thành viên</a>
+        <a href="#" onclick="navigate('news');return false;">Tin tức</a>
+        <a href="#" onclick="navigate('events');return false;">Sự kiện</a>
+      </div>
+      <div class="footer-contact">
+        <h4>Liên hệ</h4>
+        <p id="footerPhone"></p>
+        <p id="footerEmail"></p>
+        <p id="footerAddress"></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 <span class="js-site-name" id="footerSiteName2">Gia Phả Họ Lê</span>. Bảo lưu mọi quyền.</p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Change Password Modal -->
+  <div id="changePwModal" class="modal-overlay hidden" onclick="if(event.target===this)this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:420px" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="document.getElementById('changePwModal').classList.add('hidden')"><i class="fas fa-times"></i></button>
+      <h3 class="modal-title">Đổi Mật Khẩu</h3>
+      <div class="field-group"><label>Mật khẩu cũ</label><input type="password" id="oldPw" placeholder="Nhập mật khẩu cũ"></div>
+      <div class="field-group"><label>Mật khẩu mới</label><input type="password" id="newPw" placeholder="Nhập mật khẩu mới"></div>
+      <div class="field-group"><label>Xác nhận mật khẩu mới</label><input type="password" id="confirmPw" placeholder="Nhập lại mật khẩu mới"></div>
+      <div id="pwError" class="error-msg hidden"></div>
+      <button class="btn-primary btn-full" onclick="doChangePassword()">Đổi mật khẩu</button>
+    </div>
+  </div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="/static/js/api.js"></script>
+<script src="/static/js/pages.js"></script>
+<script src="/static/js/tree.js"></script>
+<script src="/static/js/admin.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
