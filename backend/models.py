@@ -1,8 +1,8 @@
-from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, Float, ForeignKey, Enum
+from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, Float, ForeignKey, Enum, func
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql import func
 from backend.database import Base
 import enum
+from datetime import datetime
 
 class GenderEnum(str, enum.Enum):
     male = "male"
@@ -27,7 +27,7 @@ class User(Base):
     full_name = Column(String(100), nullable=True)
     role = Column(String(10), default="user")
     is_active = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime, server_default=func.now())
     avatar = Column(String(200), nullable=True)
 
 class Member(Base):
@@ -56,8 +56,8 @@ class Member(Base):
     grave_lat = Column(Float, nullable=True)
     grave_lng = Column(Float, nullable=True)
     is_approved = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, onupdate=func.now())
     
     father = relationship("Member", foreign_keys=[father_id], remote_side="Member.id", backref="children_father")
     mother = relationship("Member", foreign_keys=[mother_id], remote_side="Member.id", backref="children_mother")
@@ -75,8 +75,8 @@ class News(Base):
     is_published = Column(Boolean, default=True)
     view_count = Column(Integer, default=0)
     author_id = Column(Integer, ForeignKey("users.id"))
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, onupdate=func.now())
     author = relationship("User")
 
 class Event(Base):
@@ -90,7 +90,7 @@ class Event(Base):
     location = Column(String(300), nullable=True)
     member_id = Column(Integer, ForeignKey("members.id"), nullable=True)
     is_recurring = Column(Boolean, default=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime, server_default=func.now())
     member = relationship("Member")
 
 class Donation(Base):
@@ -103,7 +103,7 @@ class Donation(Base):
     note = Column(Text, nullable=True)
     donation_date = Column(String(20), nullable=False)
     is_verified = Column(Boolean, default=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    created_at = Column(DateTime, server_default=func.now())
     member = relationship("Member")
 
 class SiteSettings(Base):
